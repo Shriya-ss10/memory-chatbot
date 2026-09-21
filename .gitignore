@@ -1,3 +1,23 @@
 node_modules/
 .env
 *.env
+
+# Datasets
+finetuned-model/dataset/
+
+# Environment
+finetuned-model/.venv/
+backend/node_modules/
+
+# Environment variables / secrets
+backend/.env
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Trained model artifacts
+finetuned-model/models/
+
+# Local editor settings
+.vscode/

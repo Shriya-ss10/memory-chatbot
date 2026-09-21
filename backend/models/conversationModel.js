@@ -9,6 +9,12 @@ const conversationSchema = new mongoose.Schema(
       default: 'New Conversation',
     },
 
+    model: {
+      type: String,
+      enum: ['memory', 'qwen', 'jarvis'],
+      default: 'memory',
+    },
+
     lastMessageAt: {
       type: Date,
       default: Date.now,

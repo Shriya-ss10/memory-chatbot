@@ -6,8 +6,12 @@ class MemoryChatApp {
     this.isLoading = false;
     this.errorVisible = false;
     this.isNewConversation = false;
+    this.selectedModel = 'memory';
 
     this.elements = {
+      modelPickerBtn: document.getElementById('model-picker-btn'),
+      modelPickerMenu: document.getElementById('model-picker-menu'),
+      modelPickerLabel: document.querySelector('.model-picker-label'),
       conversationList: document.getElementById('conversation-list'),
       newChatBtn: document.getElementById('new-chat-btn'),
       chatTitle: document.getElementById('chat-title'),
@@ -33,6 +37,65 @@ class MemoryChatApp {
   }
 
   initEventListeners() {
+
+    this.elements.modelPickerBtn.addEventListener('click', () => {
+      const menu = this.elements.modelPickerMenu;
+      const isOpen = !menu.hidden;
+
+      menu.hidden = isOpen;
+
+      this.elements.modelPickerBtn.setAttribute(
+        'aria-expanded',
+        String(!isOpen)
+      );
+    });
+
+
+    this.elements.modelPickerMenu.addEventListener('click', (event) => {
+
+      const option = event.target.closest('.model-option');
+
+      if (!option) return;
+
+      const model = option.dataset.model;
+
+      this.selectedModel = model;
+
+      this.elements.modelPickerLabel.textContent =
+        option.querySelector('.model-option-name').textContent.trim();
+
+      this.elements.modelPickerMenu
+        .querySelectorAll('.model-option')
+        .forEach((item) => {
+          item.classList.remove('selected');
+        });
+
+      option.classList.add('selected');
+
+      this.elements.modelPickerMenu.hidden = true;
+
+      this.elements.modelPickerBtn.setAttribute(
+        'aria-expanded',
+        'false'
+      );
+    });
+
+
+    document.addEventListener('click', (event) => {
+
+      if (
+        !event.target.closest('.model-picker')
+      ) {
+
+        this.elements.modelPickerMenu.hidden = true;
+
+        this.elements.modelPickerBtn.setAttribute(
+          'aria-expanded',
+          'false'
+        );
+      }
+
+    });
     this.elements.newChatBtn.addEventListener('click', () => this.startNewConversation());
     this.elements.closeChatBtn.addEventListener('click', () => this.clearCurrentConversation());
     this.elements.composerForm.addEventListener('submit', (event) => {
@@ -112,6 +175,25 @@ class MemoryChatApp {
     const conversation = this.getConversationById(id);
 
     if (!conversation) return;
+
+    this.selectedModel = conversation.model || 'memory';
+
+    const modelOption = this.elements.modelPickerMenu.querySelector(
+      `.model-option[data-model="${this.selectedModel}"]`
+    );
+
+    if (modelOption) {
+      this.elements.modelPickerLabel.textContent =
+        modelOption.querySelector('.model-option-name').textContent.trim();
+
+      this.elements.modelPickerMenu
+        .querySelectorAll('.model-option')
+        .forEach((item) => {
+          item.classList.remove('selected');
+        });
+
+      modelOption.classList.add('selected');
+    }
 
     this.elements.chatTitle.textContent = conversation.title;
 
@@ -261,7 +343,9 @@ async sendMessage() {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            title: 'New Conversation',
+            message: text,
+            conversationId: conversation.id,
+            model: this.selectedModel,
           }),
         }
       );
@@ -275,6 +359,7 @@ async sendMessage() {
       conversation = {
         id: createdConversation._id,
         title: createdConversation.title,
+        model: this.selectedModel,
         messages: [],
       };
 
@@ -319,6 +404,7 @@ async sendMessage() {
         body: JSON.stringify({
           message: text,
           conversationId: conversation.id,
+          model: this.selectedModel,
         }),
       }
     );
@@ -328,6 +414,8 @@ async sendMessage() {
     }
 
     const data = await response.json();
+
+    conversation.model = this.selectedModel;
 
     // Update conversation title after the first message
     if (data.title && conversation.title !== data.title) {
@@ -465,6 +553,7 @@ async sendMessage() {
       this.conversations = conversations.map((conversation) => ({
         id: conversation._id,
         title: conversation.title,
+        model: conversation.model || 'memory',
         messages: [],
       }));
 
@@ -646,6 +735,7 @@ async createConversation() {
     const newConversation = {
       id: conversation._id,
       title: conversation.title,
+      model: this.selectedModel,
       messages: [],
     };
 

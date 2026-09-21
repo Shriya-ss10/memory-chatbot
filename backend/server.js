@@ -34,7 +34,7 @@ app.use('/memories', memoryRoutes);
 
 app.get('/', (req, res) => {
   res.json({
-    message: 'AI Memory Chatbot backend is running',
+    message: 'MindFlux backend is running',
   });
 });
 

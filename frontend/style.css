@@ -689,3 +689,134 @@ button {
     max-height: 85vh;
   }
 }
+
+/* =========================================================
+   COMPOSER MODEL PICKER
+   ========================================================= */
+
+.composer-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.model-picker {
+  position: relative;
+}
+
+.model-picker-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  padding: 6px 9px;
+
+  border: none;
+  border-radius: 7px;
+
+  background: transparent;
+  color: var(--text);
+
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+
+  cursor: pointer;
+}
+
+.model-picker-btn:hover {
+  background: var(--surface);
+}
+
+.model-picker-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.model-picker-menu {
+  position: absolute;
+  right: -55px;
+  bottom: calc(100% + 8px);
+  width: 300px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  z-index: 100;
+}
+.model-option {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+
+  padding: 10px;
+
+  border: none;
+  border-radius: 7px;
+
+  background: transparent;
+  color: var(--text);
+
+  text-align: left;
+
+  cursor: pointer;
+}
+
+.model-option:hover {
+  background: var(--bg);
+}
+
+.model-option.selected {
+  background: var(--bg);
+}
+
+.model-option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+
+  min-width: 0;
+}
+
+.model-option-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.model-option-description {
+  font-size: 11px;
+  line-height: 1.4;
+
+  color: var(--text-secondary);
+}
+
+.model-option-check {
+  flex-shrink: 0;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  opacity: 0;
+}
+
+.model-option.selected .model-option-check {
+  opacity: 1;
+}
+
+@media (max-width: 640px) {
+
+  .model-picker-menu {
+    width: 260px;
+  }
+
+  .model-picker-btn {
+    font-size: 12px;
+  }
+
+}

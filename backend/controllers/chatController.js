@@ -2,6 +2,7 @@ const { extractMemory } = require('../services/memoryService');
 const { getAIResponse } = require('../services/openRouterService');
 const { generateEmbedding } = require('../services/embeddingService');
 const { searchMemories } = require('../services/memorySearchService');
+const { getLocalModelResponse } = require('../services/localModelService');
 
 const Message = require('../models/messageModel');
 const Conversation = require('../models/conversationModel');
@@ -21,7 +22,11 @@ function generateConversationTitle(message) {
 
 async function chat(req, res) {
   try {
-    const { message, conversationId } = req.body;
+    const {
+      message,
+      conversationId,
+      model = 'memory',
+    } = req.body;
 
     if (
       typeof message !== 'string' ||
@@ -41,6 +46,12 @@ async function chat(req, res) {
       });
     }
 
+    if (!['memory', 'qwen', 'jarvis'].includes(model)) {
+      return res.status(400).json({
+        error: 'Invalid model. Use memory, qwen, or jarvis.',
+      });
+    }
+
     // Limit user message size
     const MAX_MESSAGE_LENGTH = 5000;
 
@@ -57,6 +68,8 @@ async function chat(req, res) {
         error: 'Conversation not found',
       });
     }
+
+    conversation.model = model;
 
     // Check whether this is the first message
     const previousMessageCount = await Message.countDocuments({
@@ -81,6 +94,36 @@ async function chat(req, res) {
     // Generate automatic title from the first message
     if (previousMessageCount === 0) {
       conversation.title = generateConversationTitle(message);
+    }
+
+    if (model === 'qwen' || model === 'jarvis') {
+      const localPreviousMessages = previousMessages.map((msg) => ({
+        role: msg.role,
+        content: msg.content,
+      }));
+
+      const aiResponse = await getLocalModelResponse(
+        message.trim(),
+        model,
+        localPreviousMessages
+      );
+
+      const assistantMessage = await Message.create({
+        conversationId,
+        role: 'assistant',
+        content: aiResponse,
+      });
+
+      conversation.lastMessageAt = new Date();
+
+      await conversation.save();
+
+      return res.status(200).json({
+        response: aiResponse,
+        title: conversation.title,
+        userMessage,
+        assistantMessage,
+      });
     }
 
     const relevantMemories = await searchMemories(
